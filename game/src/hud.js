@@ -138,8 +138,34 @@ export function drawHintButton(ctx, state) {
   ctx.fillText(label, rect.x + rect.width / 2, rect.y + rect.height / 2 + 1);
 }
 
+export function drawComboPill(ctx, state) {
+  const combo = Math.min(state.combo ?? 1, 3);
+  if (combo < 2) return;
+  const width = 126;
+  const height = 36;
+  const x = 436;
+  const y = 718;
+  const pulse = state.frozen ? 1 : 1 + 0.16 * Math.max(0, Math.min(1, ((state.comboPulseUntil ?? 0) - state.animTime) / 0.25));
+  const [fill, edge, text] = combo >= 3 ? ['#8e2f3c', '#ffd23d', '#fff3c4'] : ['#b3541e', '#f2b04e', '#fff3c4'];
+  ctx.save();
+  ctx.translate(x + width / 2, y + height / 2);
+  ctx.scale(pulse, pulse);
+  fillRoundedRect(ctx, -width / 2, -height / 2, width, height, 18, fill);
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 2.5;
+  roundedRectPath(ctx, -width / 2, -height / 2, width, height, 18);
+  ctx.stroke();
+  ctx.font = 'bold 19px Verdana, Geneva, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = text;
+  ctx.fillText(`COMBO x${combo}`, 0, 1);
+  ctx.restore();
+}
+
 export function drawFooter(ctx, state) {
   drawCounterPill(ctx, state);
+  drawComboPill(ctx, state);
   drawPips(ctx, state);
   drawHintButton(ctx, state);
   ctx.font = '19px Verdana, Geneva, sans-serif';

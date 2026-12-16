@@ -1,6 +1,6 @@
 // Room 1 — The Moonlit Greenhouse: one scene function draws both panels.
 // variant 0 is panel A (original), variant 1 is panel B (Mochi's rearrangement).
-import { circle, drawLeaf, drawSmugOrangeCat, ellipseStroke, fillRoundedRect, makeScatter, roundedRectPath } from './util.js';
+import { circle, drawLeaf, drawSmugOrangeCat, ellipseStroke, fillRoundedRect, makeScatter, outlinePath, roundedRectPath } from './util.js';
 
 const WINDOW_STARS = makeScatter(4101, 26, 205, 360, 55, 255);
 const WALL_SPECKS = makeScatter(4102, 30, 20, 540, 20, 450);
@@ -41,15 +41,18 @@ function drawArchedWindow(ctx, variant) {
   ctx.lineTo(377, 275);
   ctx.closePath();
   ctx.fill();
-  // Moon: crescent in A, full in B.
-  const glow = ctx.createRadialGradient(cx, 101, 8, cx, 101, 58);
-  glow.addColorStop(0, 'rgba(255,240,180,0.55)');
-  glow.addColorStop(1, 'rgba(255,240,180,0)');
+  // Moon: crescent in A, full in B. A warm rim keeps it readable small.
+  const glow = ctx.createRadialGradient(cx, 101, 8, cx, 101, 64);
+  glow.addColorStop(0, 'rgba(255,243,190,0.75)');
+  glow.addColorStop(1, 'rgba(255,243,190,0)');
   ctx.fillStyle = glow;
-  ctx.fillRect(cx - 60, 41, 120, 120);
-  circle(ctx, cx, 101, 30, '#f7e7ac');
+  ctx.fillRect(cx - 66, 35, 132, 132);
+  circle(ctx, cx, 101, 30, '#fdf1ba');
+  ctx.beginPath();
+  ctx.arc(cx, 101, 30, 0, Math.PI * 2);
+  outlinePath(ctx, 'rgba(255,248,210,0.95)', 2.5);
   if (variant === 0) {
-    circle(ctx, cx + 14, 94, 26, '#263f66');
+    circle(ctx, cx + 14, 94, 26, '#253f66');
   } else {
     circle(ctx, cx - 9, 94, 5, 'rgba(190,160,90,0.55)');
     circle(ctx, cx + 10, 108, 4, 'rgba(190,160,90,0.5)');
@@ -131,9 +134,13 @@ function drawShelfWithJars(ctx, variant) {
     ctx.fillStyle = jarColors[i];
     roundedRectPath(ctx, jx - 10, 172, 20, 34, 4);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    outlinePath(ctx, 'rgba(18,26,20,0.6)', 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
     ctx.fillRect(jx - 7, 168, 4, 34);
-    fillRoundedRect(ctx, jx - 15, 150, 30, 13, 5, lidColors[i]);
+    roundedRectPath(ctx, jx - 15, 150, 30, 13, 5);
+    ctx.fillStyle = lidColors[i];
+    ctx.fill();
+    outlinePath(ctx, 'rgba(20,22,18,0.65)', 2);
     circle(ctx, jx, 156, 3, 'rgba(0,0,0,0.25)');
   });
   fillRoundedRect(ctx, 378, 208, 166, 12, 4, '#8a5a30');
@@ -225,17 +232,20 @@ function drawWateringCan(ctx, variant) {
     ctx.lineTo(112, 536);
     ctx.lineTo(138, 512);
     ctx.closePath();
-    ctx.fillStyle = '#7fa58a';
+    ctx.fillStyle = '#93bf9b';
     ctx.fill();
-    circle(ctx, 104, 530, 9, '#5d8568');
+    outlinePath(ctx, 'rgba(16,38,24,0.6)', 2);
+    circle(ctx, 104, 530, 9, '#6d9b77');
     ctx.strokeStyle = '#4d7057';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(104, 530, 9, 0, Math.PI * 2);
     ctx.stroke();
   }
-  fillRoundedRect(ctx, 128, 476, 64, 52, 10, '#8fb398');
-  fillRoundedRect(ctx, 128, 476, 64, 12, 6, '#a8c8ab');
+  fillRoundedRect(ctx, 128, 476, 64, 52, 10, '#a3cbac');
+  fillRoundedRect(ctx, 128, 476, 64, 12, 6, '#bfe0c2');
+  roundedRectPath(ctx, 128, 476, 64, 52, 10);
+  outlinePath(ctx, 'rgba(16,38,24,0.6)', 2.2);
   ctx.beginPath();
   ctx.arc(160, 476, 24, Math.PI, 0);
   ctx.strokeStyle = '#6d8f74';
@@ -277,8 +287,9 @@ function drawStoolWithTeacup(ctx, variant) {
   ctx.lineTo(cx + 16, 418);
   ctx.lineTo(cx - 16, 418);
   ctx.closePath();
-  ctx.fillStyle = '#fdf6e3';
+  ctx.fillStyle = '#fffaf0';
   ctx.fill();
+  outlinePath(ctx, 'rgba(96,54,22,0.5)', 2);
   ctx.beginPath();
   ctx.ellipse(cx, 392, 20, 5, 0, 0, Math.PI * 2);
   ctx.fillStyle = '#b06a35';
@@ -302,10 +313,10 @@ function drawStoolWithTeacup(ctx, variant) {
 }
 
 function drawRug(ctx, variant, t) {
-  fillRoundedRect(ctx, 176, 516, 210, 58, 12, '#8e2f3c');
-  fillRoundedRect(ctx, 186, 524, 190, 42, 9, '#a83a44');
-  ctx.strokeStyle = '#e8c87e';
-  ctx.lineWidth = 2.5;
+  fillRoundedRect(ctx, 176, 516, 210, 58, 12, '#a3313f');
+  fillRoundedRect(ctx, 186, 524, 190, 42, 9, '#c04450');
+  ctx.strokeStyle = '#f2d38a';
+  ctx.lineWidth = 3;
   roundedRectPath(ctx, 192, 530, 178, 30, 7);
   ctx.stroke();
   const diamondX = variant === 0 ? [210, 243, 281, 319, 352] : [218, 255, 310, 345];
@@ -316,10 +327,10 @@ function drawRug(ctx, variant, t) {
     ctx.lineTo(dx, 556);
     ctx.lineTo(dx - 13, 545);
     ctx.closePath();
-    ctx.fillStyle = '#2f7f7a';
+    ctx.fillStyle = '#39a99c';
     ctx.fill();
-    ctx.strokeStyle = '#f5d9a8';
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#ffe7b0';
+    ctx.lineWidth = 2;
     ctx.stroke();
   }
   void t;
@@ -334,12 +345,14 @@ function drawButterfly(ctx, x, y, t) {
     ctx.scale(side * flap, 1);
     ctx.beginPath();
     ctx.ellipse(10, -5, 12, 8, -0.6, 0, Math.PI * 2);
-    ctx.fillStyle = '#e88ca0';
+    ctx.fillStyle = '#ff9fb4';
     ctx.fill();
+    outlinePath(ctx, 'rgba(60,20,30,0.5)', 1.6);
     ctx.beginPath();
     ctx.ellipse(9, 6, 10, 7, 0.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#f2b04e';
+    ctx.fillStyle = '#ffc04f';
     ctx.fill();
+    outlinePath(ctx, 'rgba(60,20,30,0.5)', 1.6);
     ctx.restore();
   }
   ctx.beginPath();
@@ -362,23 +375,23 @@ function drawFireflies(ctx, variant, t) {
   for (let i = 0; i < all.length; i++) {
     const f = all[i];
     const glow = 0.55 + 0.45 * Math.sin(t * 2.4 + i * 1.7);
-    const grad = ctx.createRadialGradient(f.x, f.y, 1, f.x, f.y, 13);
-    grad.addColorStop(0, `rgba(255,232,140,${0.85 * glow})`);
-    grad.addColorStop(1, 'rgba(255,232,140,0)');
+    const grad = ctx.createRadialGradient(f.x, f.y, 1, f.x, f.y, 16);
+    grad.addColorStop(0, `rgba(255,236,150,${0.95 * glow})`);
+    grad.addColorStop(1, 'rgba(255,236,150,0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(f.x, f.y, 13, 0, Math.PI * 2);
+    ctx.arc(f.x, f.y, 16, 0, Math.PI * 2);
     ctx.fill();
-    circle(ctx, f.x, f.y, 3, '#ffe98a');
+    circle(ctx, f.x, f.y, 3.6, '#fff2a0');
   }
 }
 
 export function drawGreenhouse(ctx, variant, t = 0) {
   // Wall and floor.
   const wall = ctx.createLinearGradient(0, 0, 0, 600);
-  wall.addColorStop(0, '#2a5f56');
-  wall.addColorStop(0.62, '#215049');
-  wall.addColorStop(1, '#332619');
+  wall.addColorStop(0, '#24564c');
+  wall.addColorStop(0.62, '#1b463e');
+  wall.addColorStop(1, '#2e2317');
   ctx.fillStyle = wall;
   ctx.fillRect(0, 0, 560, 600);
   for (const speck of WALL_SPECKS) {
@@ -423,14 +436,14 @@ export function drawGreenhouse(ctx, variant, t = 0) {
   ctx.moveTo(528, 0);
   ctx.lineTo(528, 44);
   ctx.stroke();
-  const lanternGlow = ctx.createRadialGradient(528, 66, 4, 528, 66, 42);
-  lanternGlow.addColorStop(0, 'rgba(255,190,90,0.5)');
-  lanternGlow.addColorStop(1, 'rgba(255,190,90,0)');
+  const lanternGlow = ctx.createRadialGradient(528, 66, 4, 528, 66, 50);
+  lanternGlow.addColorStop(0, 'rgba(255,196,96,0.7)');
+  lanternGlow.addColorStop(1, 'rgba(255,196,96,0)');
   ctx.fillStyle = lanternGlow;
-  ctx.fillRect(484, 22, 88, 88);
-  fillRoundedRect(ctx, 514, 46, 28, 38, 10, variant === 0 ? '#f2b04e' : '#e89a3d');
+  ctx.fillRect(474, 12, 108, 108);
+  fillRoundedRect(ctx, 514, 46, 28, 38, 10, variant === 0 ? '#ffc35e' : '#f2a843');
   fillRoundedRect(ctx, 514, 46, 28, 10, 5, '#8a5a30');
-  circle(ctx, 528, 68, 7, '#ffe6a8');
+  circle(ctx, 528, 68, 8, '#fff0bc');
 
   drawRug(ctx, variant, t);
   drawMonstera(ctx, variant);

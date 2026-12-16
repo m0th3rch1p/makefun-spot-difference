@@ -1,6 +1,6 @@
 // Room 3 — The Clockwork Observatory: one scene function draws both panels.
 // variant 0 is panel A (original), variant 1 is panel B (Mochi's rearrangement).
-import { circle, drawSmugOrangeCat, fillRoundedRect, makeScatter, roundedRectPath } from './util.js';
+import { circle, drawSmugOrangeCat, fillRoundedRect, makeScatter, outlinePath, roundedRectPath } from './util.js';
 
 const DOME_STARS = makeScatter(7301, 34, 70, 495, 18, 150);
 const CONSTELLATION = [
@@ -24,6 +24,7 @@ function drawGear(ctx, cx, cy, radius, teeth, skipTooth, color, hubColor) {
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
   ctx.fill();
+  outlinePath(ctx, 'rgba(28,18,4,0.55)', 2);
   ctx.beginPath();
   ctx.arc(0, 0, radius * 0.68, 0, Math.PI * 2);
   ctx.fillStyle = hubColor;
@@ -45,31 +46,31 @@ function drawClock(ctx, variant) {
   const cx = 112;
   const cy = 132;
   circle(ctx, cx, cy, 42, '#8a5a30');
-  circle(ctx, cx, cy, 36, '#f5ead0');
-  ctx.strokeStyle = '#5d3a1e';
-  ctx.lineWidth = 3;
+  circle(ctx, cx, cy, 36, '#fff6dc');
+  ctx.strokeStyle = '#4a2e12';
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
   ctx.arc(cx, cy, 36, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = '#4a3220';
+  ctx.fillStyle = '#3a2818';
   for (let i = 0; i < 12; i++) {
     const angle = (i / 12) * Math.PI * 2;
     ctx.beginPath();
-    ctx.arc(cx + Math.cos(angle) * 29, cy + Math.sin(angle) * 29, i % 3 === 0 ? 2.6 : 1.6, 0, Math.PI * 2);
+    ctx.arc(cx + Math.cos(angle) * 29, cy + Math.sin(angle) * 29, i % 3 === 0 ? 3.2 : 2.1, 0, Math.PI * 2);
     ctx.fill();
   }
   const minute = variant === 0 ? 55 : 50;
   const hourAngle = (((11 + minute / 60) % 12) / 12) * Math.PI * 2 - Math.PI / 2;
   const minuteAngle = (minute / 60) * Math.PI * 2 - Math.PI / 2;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = '#2a2f4a';
-  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#1e2434';
+  ctx.lineWidth = 6;
   ctx.beginPath();
   ctx.moveTo(cx, cy);
   ctx.lineTo(cx + Math.cos(hourAngle) * 19, cy + Math.sin(hourAngle) * 19);
   ctx.stroke();
-  ctx.strokeStyle = '#b03a3a';
-  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = '#e04a32';
+  ctx.lineWidth = 4.5;
   ctx.beginPath();
   ctx.moveTo(cx, cy);
   ctx.lineTo(cx + Math.cos(minuteAngle) * 28, cy + Math.sin(minuteAngle) * 28);
@@ -94,8 +95,8 @@ function drawConstellation(ctx, variant, t) {
   ctx.lineWidth = 3;
   roundedRectPath(ctx, 330, 44, 202, 122, 12);
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(201,164,92,0.75)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(232,200,126,0.95)';
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   CONSTELLATION.forEach((star, i) => {
     if (i === 0) ctx.moveTo(star.x, star.y);
@@ -108,9 +109,9 @@ function drawConstellation(ctx, variant, t) {
     ctx.save();
     ctx.translate(star.x, star.y);
     ctx.scale(twinkle, twinkle);
-    ctx.fillStyle = '#ffe98a';
+    ctx.fillStyle = '#fff0a0';
     ctx.beginPath();
-    const r = i === MISSING_STAR ? 11 : 7;
+    const r = i === MISSING_STAR ? 13 : 9;
     for (let spike = 0; spike < 8; spike++) {
       const angle = (spike / 8) * Math.PI * 2;
       const rad = spike % 2 === 0 ? r : r * 0.35;
@@ -122,7 +123,7 @@ function drawConstellation(ctx, variant, t) {
     ctx.closePath();
     ctx.fill();
     ctx.restore();
-    circle(ctx, star.x, star.y, 2.4, '#fff6d8');
+    circle(ctx, star.x, star.y, 3, '#fffbe8');
   });
 }
 
@@ -163,8 +164,8 @@ function drawOrrery(ctx, variant, t) {
     ctx.rotate(-0.28);
     ctx.beginPath();
     ctx.ellipse(0, 0, 44, 11, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = '#e8c87e';
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#ffd98a';
+    ctx.lineWidth = 7;
     ctx.stroke();
     ctx.beginPath();
     ctx.ellipse(0, 0, 44, 11, 0, 0, Math.PI * 2);
@@ -173,7 +174,10 @@ function drawOrrery(ctx, variant, t) {
     ctx.stroke();
     ctx.restore();
   }
-  circle(ctx, 252, 128, 21, '#e8d9a8');
+  circle(ctx, 252, 128, 21, '#f5e8bc');
+  ctx.beginPath();
+  ctx.arc(252, 128, 21, 0, Math.PI * 2);
+  outlinePath(ctx, 'rgba(50,30,5,0.55)', 2);
   ctx.save();
   ctx.beginPath();
   ctx.arc(252, 128, 21, 0, Math.PI * 2);
@@ -192,8 +196,8 @@ function drawOrrery(ctx, variant, t) {
     ctx.rotate(-0.28);
     ctx.beginPath();
     ctx.ellipse(0, 0, 44, 11, 0, Math.PI * 0.12, Math.PI * 0.88);
-    ctx.strokeStyle = '#e8c87e';
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#ffd98a';
+    ctx.lineWidth = 7;
     ctx.stroke();
     ctx.restore();
   }
@@ -227,15 +231,16 @@ function drawTelescope(ctx, variant) {
   ctx.translate(272, 368);
   ctx.rotate(tilt);
   const tubeGrad = ctx.createLinearGradient(0, -20, 0, 20);
-  tubeGrad.addColorStop(0, '#e8c87e');
-  tubeGrad.addColorStop(0.5, '#b98a3e');
-  tubeGrad.addColorStop(1, '#8a6a25');
+  tubeGrad.addColorStop(0, '#ffe6a6');
+  tubeGrad.addColorStop(0.5, '#d4a14e');
+  tubeGrad.addColorStop(1, '#9c7a2c');
   ctx.fillStyle = tubeGrad;
   roundedRectPath(ctx, -58, -19, 176, 38, 14);
   ctx.fill();
+  outlinePath(ctx, 'rgba(40,24,4,0.6)', 2.4);
   ctx.fillStyle = '#7a4a28';
   ctx.fillRect(88, -23, 12, 46);
-  ctx.fillStyle = '#2f7f7a';
+  ctx.fillStyle = '#3fae9f';
   ctx.fillRect(104, -24, 14, 48);
   ctx.fillStyle = '#22304f';
   ctx.beginPath();
@@ -263,11 +268,12 @@ function drawOwl(ctx, variant) {
   // Body.
   ctx.beginPath();
   ctx.ellipse(cx, cy + 6, 26, 32, 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#8a6a4a';
+  ctx.fillStyle = '#a07c52';
   ctx.fill();
+  outlinePath(ctx, 'rgba(40,22,8,0.55)', 2.2);
   ctx.beginPath();
   ctx.ellipse(cx, cy + 14, 17, 22, 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#d9c2a0';
+  ctx.fillStyle = '#f0dcb8';
   ctx.fill();
   for (let i = 0; i < 5; i++) {
     ctx.beginPath();
@@ -287,13 +293,14 @@ function drawOwl(ctx, variant) {
   }
   ctx.beginPath();
   ctx.ellipse(cx, cy - 14, 24, 21, 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#9c7c58';
+  ctx.fillStyle = '#bb9668';
   ctx.fill();
+  outlinePath(ctx, 'rgba(40,22,8,0.5)', 2);
   // Face discs.
   for (const side of [-1, 1]) {
     ctx.beginPath();
     ctx.ellipse(cx + side * 10, cy - 14, 9, 10, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#e8d9bd';
+    ctx.fillStyle = '#fff4da';
     ctx.fill();
   }
   // Eyes: both open in A, right one winking in B.
@@ -301,15 +308,15 @@ function drawOwl(ctx, variant) {
     const ex = cx + side * 10;
     if (variant === 1 && side > 0) {
       ctx.beginPath();
-      ctx.moveTo(ex - 6, cy - 14);
-      ctx.quadraticCurveTo(ex, cy - 10, ex + 6, cy - 14);
+      ctx.moveTo(ex - 7, cy - 14);
+      ctx.quadraticCurveTo(ex, cy - 9, ex + 7, cy - 14);
       ctx.strokeStyle = '#2e2013';
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 3.2;
       ctx.stroke();
     } else {
-      circle(ctx, ex, cy - 14, 5.2, '#e39a2d');
-      circle(ctx, ex, cy - 14, 2.6, '#1d1208');
-      circle(ctx, ex + 1.4, cy - 16, 1.2, '#ffffff');
+      circle(ctx, ex, cy - 14, 6.2, '#ffb52e');
+      circle(ctx, ex, cy - 14, 3.2, '#1d1208');
+      circle(ctx, ex + 1.6, cy - 16.4, 1.5, '#ffffff');
     }
   }
   // Beak.
@@ -336,7 +343,7 @@ function drawBookshelf(ctx, variant) {
   fillRoundedRect(ctx, 422, 370, 116, 152, 7, '#4a2f1c');
   // Top row of books. The spine at x=488 is teal in A, green in B... recoloured in B.
   const topBooks = [
-    [428, '#8e2f3c'], [444, '#2f7f7a'], [460, '#c9a45c'], [476, variant === 0 ? '#8e2f3c' : '#3fae7a'], [492, '#35567f'], [508, '#7a3b5e'],
+    [428, '#b33446'], [444, '#3fae9f'], [460, '#e8c87e'], [476, variant === 0 ? '#e04558' : '#4fd396'], [492, '#4a7bb5'], [508, '#a04f7e'],
   ];
   for (const [bx, color] of topBooks) {
     fillRoundedRect(ctx, bx, 382, 14, 58, 3, color);
@@ -387,13 +394,16 @@ function drawDesk(ctx, variant) {
   ctx.restore();
   // Ink pot: upright in A; tipped with a spill in B.
   if (variant === 0) {
-    fillRoundedRect(ctx, 380, 470, 24, 32, 6, '#22304f');
+    roundedRectPath(ctx, 380, 470, 24, 32, 6);
+    ctx.fillStyle = '#2e4470';
+    ctx.fill();
+    outlinePath(ctx, 'rgba(10,14,26,0.6)', 2);
     ctx.beginPath();
     ctx.ellipse(392, 470, 12, 5, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#141b30';
+    ctx.fillStyle = '#1b2540';
     ctx.fill();
-    circle(ctx, 414, 488, 7, '#8a97a3');
-    ctx.strokeStyle = '#8a97a3';
+    circle(ctx, 414, 488, 7, '#b3c1cd');
+    ctx.strokeStyle = '#b3c1cd';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(414, 488, 7, 0, Math.PI * 2);
@@ -402,14 +412,17 @@ function drawDesk(ctx, variant) {
     ctx.save();
     ctx.translate(388, 490);
     ctx.rotate(1.85);
-    fillRoundedRect(ctx, -16, -4, 24, 20, 6, '#22304f');
+    roundedRectPath(ctx, -16, -4, 24, 20, 6);
+    ctx.fillStyle = '#2e4470';
+    ctx.fill();
+    outlinePath(ctx, 'rgba(10,14,26,0.6)', 2);
     ctx.restore();
     ctx.beginPath();
     ctx.ellipse(384, 498, 30, 7, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#141b30';
+    ctx.fillStyle = '#1b2540';
     ctx.fill();
-    circle(ctx, 404, 496, 9, '#141b30');
-    circle(ctx, 366, 500, 6, '#141b30');
+    circle(ctx, 404, 496, 9, '#1b2540');
+    circle(ctx, 366, 500, 6, '#1b2540');
   }
   // Quill resting by the charts.
   ctx.strokeStyle = '#f5ead0';
@@ -425,10 +438,10 @@ function drawDesk(ctx, variant) {
 }
 
 function drawObservatoryRug(ctx, variant) {
-  fillRoundedRect(ctx, 168, 512, 224, 62, 12, '#7a2e3f');
-  fillRoundedRect(ctx, 178, 520, 204, 46, 9, '#8e2f3c');
-  ctx.strokeStyle = '#c9a45c';
-  ctx.lineWidth = 2.5;
+  fillRoundedRect(ctx, 168, 512, 224, 62, 12, '#9c3247');
+  fillRoundedRect(ctx, 178, 520, 204, 46, 9, '#b84253');
+  ctx.strokeStyle = '#e8c87e';
+  ctx.lineWidth = 3;
   roundedRectPath(ctx, 186, 527, 188, 32, 7);
   ctx.stroke();
   for (const dx of [214, 252, 290, 328]) {
@@ -438,16 +451,16 @@ function drawObservatoryRug(ctx, variant) {
     ctx.lineTo(dx, 553);
     ctx.lineTo(dx - 12, 543);
     ctx.closePath();
-    ctx.fillStyle = '#2f7f7a';
+    ctx.fillStyle = '#3fae9f';
     ctx.fill();
-    ctx.strokeStyle = '#e8d9a8';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#ffe7b0';
+    ctx.lineWidth = 1.8;
     ctx.stroke();
   }
   // Fringe along the bottom edge: longer count in A.
   const fringeCount = variant === 0 ? 13 : 9;
-  ctx.strokeStyle = '#e8d9bd';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#fdf0d0';
+  ctx.lineWidth = 3.5;
   ctx.lineCap = 'round';
   for (let i = 0; i < fringeCount; i++) {
     const fx = 182 + i * (196 / Math.max(1, fringeCount - 1));
@@ -460,9 +473,9 @@ function drawObservatoryRug(ctx, variant) {
 
 export function drawObservatory(ctx, variant, t = 0) {
   const wall = ctx.createLinearGradient(0, 0, 0, 600);
-  wall.addColorStop(0, '#1c2749');
-  wall.addColorStop(0.6, '#243257');
-  wall.addColorStop(1, '#1a2138');
+  wall.addColorStop(0, '#172139');
+  wall.addColorStop(0.6, '#1f2c4e');
+  wall.addColorStop(1, '#151c30');
   ctx.fillStyle = wall;
   ctx.fillRect(0, 0, 560, 600);
   for (const star of DOME_STARS) {
@@ -510,9 +523,9 @@ export function drawObservatory(ctx, variant, t = 0) {
   ctx.lineWidth = 2.5;
   roundedRectPath(ctx, 58, 196, 210, 196, 14);
   ctx.stroke();
-  drawGear(ctx, 185, 268, 46, 12, variant === 1 ? 0 : -1, '#b98a3e', '#7a5a26');
-  drawGear(ctx, 105, 350, 27, 10, -1, '#8a97a3', '#4a5568');
-  drawGear(ctx, 242, 358, 24, 10, -1, '#2f7f7a', '#1c4a48');
+  drawGear(ctx, 185, 268, 46, 12, variant === 1 ? 0 : -1, '#e0b054', '#8a6420');
+  drawGear(ctx, 105, 350, 27, 10, -1, '#b3c1cd', '#5a6678');
+  drawGear(ctx, 242, 358, 24, 10, -1, '#3fc4b2', '#225e58');
 
   drawTelescope(ctx, variant);
   drawBookshelf(ctx, variant);
@@ -524,7 +537,7 @@ export function drawObservatory(ctx, variant, t = 0) {
   drawSmugOrangeCat(ctx, 138, 466, {
     tail: 'side',
     bell: false,
-    eyeColor: variant === 0 ? '#1fa37a' : '#e39a2d',
+    eyeColor: variant === 0 ? '#2ee0a8' : '#ffb52e',
     scale: 0.9,
   });
 }

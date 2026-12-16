@@ -1,6 +1,6 @@
 // Room 2 — The Night Market: one scene function draws both panels.
 // variant 0 is panel A (original), variant 1 is panel B (Mochi's rearrangement).
-import { circle, drawSmugOrangeCat, fillRoundedRect, makeScatter, roundedRectPath } from './util.js';
+import { circle, drawSmugOrangeCat, fillRoundedRect, makeScatter, outlinePath, roundedRectPath } from './util.js';
 
 const SKY_STARS = makeScatter(5201, 40, 16, 544, 14, 150);
 const LANTERNS = [
@@ -49,19 +49,20 @@ function drawLanternString(ctx, variant) {
     ctx.lineTo(lantern.x, lantern.y - 10);
     ctx.stroke();
     if (lit) {
-      const glow = ctx.createRadialGradient(lantern.x, lantern.y, 3, lantern.x, lantern.y, 34);
-      glow.addColorStop(0, 'rgba(255,170,70,0.55)');
-      glow.addColorStop(1, 'rgba(255,170,70,0)');
+      const glow = ctx.createRadialGradient(lantern.x, lantern.y, 3, lantern.x, lantern.y, 42);
+      glow.addColorStop(0, 'rgba(255,178,80,0.75)');
+      glow.addColorStop(1, 'rgba(255,178,80,0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(lantern.x, lantern.y, 34, 0, Math.PI * 2);
+      ctx.arc(lantern.x, lantern.y, 42, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.beginPath();
     ctx.ellipse(lantern.x, lantern.y, 17, 21, 0, 0, Math.PI * 2);
-    ctx.fillStyle = lit ? (i % 2 ? '#f27d5c' : '#f2b04e') : '#5a4358';
+    ctx.fillStyle = lit ? (i % 2 ? '#ff8a66' : '#ffc35e') : '#5a4358';
     ctx.fill();
-    ctx.strokeStyle = lit ? 'rgba(120,50,20,0.5)' : 'rgba(20,10,25,0.5)';
+    outlinePath(ctx, lit ? 'rgba(90,35,10,0.55)' : 'rgba(20,10,25,0.65)', 2.2);
+    ctx.strokeStyle = lit ? 'rgba(120,50,20,0.55)' : 'rgba(20,10,25,0.5)';
     ctx.lineWidth = 1.8;
     for (const dx of [-8, 0, 8]) {
       ctx.beginPath();
@@ -81,7 +82,7 @@ function drawLanternString(ctx, variant) {
 
 function drawAwning(ctx, variant) {
   const topL = 150, topR = 410, botL = 122, botR = 438, topY = 202, botY = 254;
-  const stripeColors = ['#e86a5a', '#f7e8c8', '#f2b04e', '#7a3b5e', '#e86a5a', '#f7e8c8', '#f2b04e', '#7a3b5e'];
+  const stripeColors = ['#ff6f5c', '#fff3d6', '#ffb84d', '#8a3f6b', '#ff6f5c', '#fff3d6', '#ffb84d', '#8a3f6b'];
   const segments = 8;
   for (let i = 0; i < segments; i++) {
     const t0 = i / segments;
@@ -92,8 +93,9 @@ function drawAwning(ctx, variant) {
     ctx.lineTo(botL + (botR - botL) * t1, botY);
     ctx.lineTo(botL + (botR - botL) * t0, botY);
     ctx.closePath();
-    ctx.fillStyle = i === 4 && variant === 1 ? '#7fd1b0' : stripeColors[i];
+    ctx.fillStyle = i === 4 && variant === 1 ? '#7fe0bd' : stripeColors[i];
     ctx.fill();
+    outlinePath(ctx, 'rgba(46,16,28,0.35)', 1.5);
   }
   // Scalloped lower edge.
   ctx.fillStyle = '#7a3b5e';
@@ -119,16 +121,16 @@ function drawSign(ctx, variant) {
   ctx.moveTo(328, 254);
   ctx.lineTo(328, 272);
   ctx.stroke();
-  fillRoundedRect(ctx, 202, 268, 156, 42, 8, '#6e3b26');
+  fillRoundedRect(ctx, 202, 268, 156, 42, 8, '#5a2c1a');
   fillRoundedRect(ctx, 202, 268, 156, 42, 8, 'rgba(0,0,0,0)');
-  ctx.strokeStyle = '#e8c87e';
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#ffd98a';
+  ctx.lineWidth = 3;
   roundedRectPath(ctx, 207, 273, 146, 32, 6);
   ctx.stroke();
-  ctx.font = 'bold 25px Georgia, "Times New Roman", serif';
+  ctx.font = 'bold 26px Georgia, "Times New Roman", serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#f7e8c8';
+  ctx.fillStyle = '#fff6da';
   ctx.fillText(variant === 0 ? 'NOODLES' : 'NOODLE', 280, 290);
 }
 
@@ -152,11 +154,12 @@ function drawTeapot(ctx, variant) {
   ctx.stroke();
   ctx.beginPath();
   ctx.ellipse(cx, cy, 30, 24, 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#c96f43';
+  ctx.fillStyle = '#d97a4a';
   ctx.fill();
+  outlinePath(ctx, 'rgba(70,25,10,0.55)', 2.2);
   ctx.beginPath();
   ctx.ellipse(cx, cy - 8, 20, 12, 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#e08a5a';
+  ctx.fillStyle = '#f09660';
   ctx.fill();
   circle(ctx, cx, cy - 26, 6, '#8a5a30');
   ctx.strokeStyle = 'rgba(247,232,200,0.8)';
@@ -170,8 +173,8 @@ function drawTeapot(ctx, variant) {
 function drawSteamBowl(ctx, variant, t) {
   const cx = 205;
   // Steam curls above the bowl; the middle curl is missing in B.
-  ctx.strokeStyle = 'rgba(255,250,235,0.85)';
-  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = 'rgba(255,250,235,0.95)';
+  ctx.lineWidth = 4.5;
   ctx.lineCap = 'round';
   const curls = variant === 0 ? [186, 205, 224] : [186, 224];
   curls.forEach((sx, i) => {
@@ -222,15 +225,17 @@ function drawFish(ctx, x, y, flip) {
   ctx.quadraticCurveTo(30, 0, 18, 7);
   ctx.quadraticCurveTo(-6, 13, -26, 0);
   ctx.closePath();
-  ctx.fillStyle = '#9fc3d8';
+  ctx.fillStyle = '#c4e4f4';
   ctx.fill();
+  outlinePath(ctx, 'rgba(18,48,66,0.55)', 1.8);
   ctx.beginPath();
   ctx.moveTo(-24, 0);
   ctx.lineTo(-38, -10);
   ctx.lineTo(-38, 10);
   ctx.closePath();
-  ctx.fillStyle = '#7fa8c4';
+  ctx.fillStyle = '#96c2dc';
   ctx.fill();
+  outlinePath(ctx, 'rgba(18,48,66,0.55)', 1.8);
   ctx.strokeStyle = '#5d84a0';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -262,8 +267,11 @@ function drawOrangesCrate(ctx, variant) {
   ctx.lineWidth = 3;
   ctx.strokeRect(92, 492, 108, 56);
   for (const [ox, oy] of positions) {
-    circle(ctx, ox, oy, 19, '#f28c28');
-    circle(ctx, ox - 5, oy - 6, 5, 'rgba(255,220,160,0.8)');
+    circle(ctx, ox, oy, 19, '#ff9a2e');
+    ctx.beginPath();
+    ctx.arc(ox, oy, 19, 0, Math.PI * 2);
+    outlinePath(ctx, 'rgba(110,45,0,0.5)', 1.8);
+    circle(ctx, ox - 5, oy - 6, 5, 'rgba(255,235,180,0.9)');
     ctx.beginPath();
     ctx.moveTo(ox, oy - 16);
     ctx.quadraticCurveTo(ox + 6, oy - 24, ox + 11, oy - 22);
@@ -297,10 +305,10 @@ function drawCoinTable(ctx, variant) {
     const cy = 484 - i * 7;
     ctx.beginPath();
     ctx.ellipse(482, cy, 19, 6, 0, 0, Math.PI * 2);
-    ctx.fillStyle = i % 2 ? '#d9a441' : '#e8c87e';
+    ctx.fillStyle = i % 2 ? '#ffce54' : '#ffe093';
     ctx.fill();
-    ctx.strokeStyle = '#8a6a25';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#6e4f12';
+    ctx.lineWidth = 1.8;
     ctx.stroke();
   }
   // A flat coin beside the stack.
@@ -326,8 +334,8 @@ function drawPuddle(ctx, variant) {
     ctx.ellipse(280, 550, 104, 26, 0, 0, Math.PI * 2);
     ctx.clip();
     // Shimmering moonlight column: short pale dashes, widest in the middle.
-    ctx.strokeStyle = 'rgba(247,231,172,0.92)';
-    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = 'rgba(255,240,190,0.98)';
+    ctx.lineWidth = 4;
     ctx.lineCap = 'round';
     const shimmerRows = [[540, 13], [547, 22], [554, 15], [561, 8]];
     for (const [ry, halfWidth] of shimmerRows) {
@@ -354,9 +362,9 @@ function drawPuddle(ctx, variant) {
 
 export function drawMarket(ctx, variant, t = 0) {
   const sky = ctx.createLinearGradient(0, 0, 0, 600);
-  sky.addColorStop(0, '#2b2150');
-  sky.addColorStop(0.45, '#43306b');
-  sky.addColorStop(1, '#33204a');
+  sky.addColorStop(0, '#211a44');
+  sky.addColorStop(0.45, '#38285f');
+  sky.addColorStop(1, '#2a1a42');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 560, 600);
   for (const star of SKY_STARS) {

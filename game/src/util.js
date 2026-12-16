@@ -48,6 +48,15 @@ export function fillRoundedRect(ctx, x, y, width, height, radius, color) {
   ctx.fill();
 }
 
+// Strokes the current path as a bold silhouette, so difference-bearing objects
+// keep their shape at thumbnail size.
+export function outlinePath(ctx, color = 'rgba(18,10,8,0.55)', width = 2.4) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+
 export function circle(ctx, x, y, radius, color) {
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -122,6 +131,7 @@ export function drawLeaf(ctx, x, y, length, angle, color) {
   ctx.quadraticCurveTo(length * 0.55, length * 0.34, 0, 0);
   ctx.fillStyle = color;
   ctx.fill();
+  outlinePath(ctx, 'rgba(8,32,18,0.5)', 1.8);
   ctx.beginPath();
   ctx.moveTo(4, 0);
   ctx.lineTo(length - 5, 0);
@@ -187,12 +197,13 @@ export function drawSmugOrangeCat(ctx, cx, cy, opts = {}) {
   ctx.bezierCurveTo(-38, 2, -22, -18, 0, -20);
   ctx.bezierCurveTo(24, -18, 38, 4, 34, 36);
   ctx.closePath();
-  ctx.fillStyle = '#f08a2e';
+  ctx.fillStyle = '#f4932f';
   ctx.fill();
+  outlinePath(ctx, 'rgba(88,36,4,0.55)', 2.2);
   // Cream chest bib.
   ctx.beginPath();
   ctx.ellipse(2, 18, 15, 20, 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#fdeecb';
+  ctx.fillStyle = '#fff3d6';
   ctx.fill();
   // Front paws.
   ctx.beginPath();
@@ -210,7 +221,11 @@ export function drawSmugOrangeCat(ctx, cx, cy, opts = {}) {
     ctx.stroke();
   }
   // Head.
-  circle(ctx, 0, -34, 27, '#f59a3d');
+  ctx.beginPath();
+  ctx.arc(0, -34, 27, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffa844';
+  ctx.fill();
+  outlinePath(ctx, 'rgba(88,36,4,0.55)', 2.2);
   // Ears.
   for (const side of [-1, 1]) {
     ctx.beginPath();
@@ -304,15 +319,18 @@ export function drawSmugOrangeCat(ctx, cx, cy, opts = {}) {
   ctx.lineWidth = 5;
   ctx.stroke();
   if (opts.bell) {
-    circle(ctx, 0, -8, 6, '#e8c87e');
-    circle(ctx, 0, -8, 6, 'rgba(0,0,0,0)');
+    circle(ctx, 0, -8, 7.5, '#ffd35e');
     ctx.beginPath();
-    ctx.moveTo(-5, -8);
-    ctx.lineTo(5, -8);
+    ctx.arc(0, -8, 7.5, 0, Math.PI * 2);
+    outlinePath(ctx, 'rgba(90,60,5,0.8)', 1.8);
+    ctx.beginPath();
+    ctx.moveTo(-5.5, -8);
+    ctx.lineTo(5.5, -8);
     ctx.strokeStyle = '#8a6a25';
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
-    circle(ctx, 0, -5.5, 1.5, '#8a6a25');
+    circle(ctx, 0, -4.8, 1.7, '#8a6a25');
+    circle(ctx, -2, -10, 1.6, '#fff3c0');
   }
   ctx.restore();
 }

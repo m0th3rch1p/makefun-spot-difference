@@ -16,6 +16,8 @@ export const HINT_COST_SEC = 8;
 export const HINTS_PER_ROOM = 3;
 export const HINT_COOLDOWN_SEC = 5;
 export const HINT_SHOW_SEC = 2;
+export const COMBO_WINDOW_SEC = 6;
+export const COMBO_MAX = 3;
 
 export const HINT_BUTTON_RECT = { x: 964, y: 710, width: 268, height: 52 };
 export const COUNTER_PILL_RECT = { x: 48, y: 710, width: 372, height: 52 };
@@ -63,4 +65,11 @@ export function starsForTimeLeft(timeLeft) {
   if (timeLeft >= 45) return 3;
   if (timeLeft >= 20) return 2;
   return 1;
+}
+
+// Room-clear stars count both the clock and the best find-streak combo.
+export function starsForRoom(timeLeft, bestCombo = 1) {
+  const fromTime = starsForTimeLeft(timeLeft);
+  const fromCombo = bestCombo >= 3 ? 3 : bestCombo >= 2 ? 2 : 1;
+  return Math.max(fromTime, fromCombo);
 }

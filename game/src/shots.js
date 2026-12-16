@@ -16,6 +16,11 @@ export function applyShotState(state, shot) {
   state.shotMode = shot;
   state.frozen = true;
   state.animTime = 1.35;
+  state.combo = 1;
+  state.comboExpiresAt = 0;
+  state.comboPulseUntil = 0;
+  state.bestCombo = 1;
+  state.bestComboOverall = 1;
   state.effects.sparkles.length = 0;
   state.effects.floaters.length = 0;
   state.effects.ripples.length = 0;
@@ -42,6 +47,10 @@ export function applyShotState(state, shot) {
     state.hintTargetId = 8;
     state.hintUntil = state.animTime + 2;
     state.reticle.visible = false;
+    state.combo = 2;
+    state.comboExpiresAt = state.animTime + 6;
+    state.bestCombo = 2;
+    state.bestComboOverall = 2;
   } else if (shot === 'set3') {
     state.mode = 'playing';
     state.roomIndex = 2;
@@ -56,11 +65,16 @@ export function applyShotState(state, shot) {
     state.reticle.x = saturn.x + 18;
     state.reticle.y = saturn.y + 14;
     state.reticle.visible = true;
+    state.combo = 3;
+    state.comboExpiresAt = state.animTime + 6;
+    state.bestCombo = 3;
+    state.bestComboOverall = 3;
   } else if (shot === 'finale') {
     state.mode = 'finale';
     state.roomIndex = 2;
     state.roomStars = [3, 2, 3];
     state.totalElapsedSec = 221;
     state.finalePlayed = true;
+    state.bestComboOverall = 3;
   }
 }
