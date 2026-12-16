@@ -122,8 +122,8 @@ export function drawEffects(ctx, effects, nowSec, frozen = false) {
     ctx.font = 'bold 28px Verdana, Geneva, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = 'rgba(24,12,36,0.85)';
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = 'rgba(24,12,36,0.9)';
     const yy = f.y - (frozen ? 8 : 0);
     ctx.strokeText(f.text, f.x, yy);
     ctx.fillStyle = f.color;

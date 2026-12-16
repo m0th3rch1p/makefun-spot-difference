@@ -1,7 +1,7 @@
 // Boot, game state machine and the animation loop for Mochi's Midnight Museum.
 import {
   FIND_BONUS_SEC, HEADER_H, HINT_COOLDOWN_SEC, HINT_COST_SEC, HINTS_PER_ROOM,
-  ROOM_TIME_SEC, ROOMS, VIEW_H, VIEW_W, WRONG_PENALTY_SEC, formatClock, starsForTimeLeft,
+  PANEL_H, PANEL_W, ROOM_TIME_SEC, ROOMS, VIEW_H, VIEW_W, WRONG_PENALTY_SEC, formatClock, starsForTimeLeft,
 } from './config.js';
 import { differenceById, getDifferences, hitTestDifferences, unfoundDifferences } from './differences.js';
 import {
@@ -146,7 +146,7 @@ export function markDifferenceAt(panelIndex, localX, localY, screenX, screenY) {
     burstSparkles(state.effects, screenPos.x, screenPos.y, state.animTime);
     const otherPanelPos = panelLocalToScreen(hit.x, hit.y, panelIndex === 0 ? 1 : 0);
     burstSparkles(state.effects, otherPanelPos.x, otherPanelPos.y, state.animTime);
-    addFloatingText(state.effects, screenX, screenY - 14, `+${FIND_BONUS_SEC}s`, '#8fe6b0', state.animTime);
+    addFloatingText(state.effects, screenX, screenY - 14, `+${FIND_BONUS_SEC}s`, '#a9ffbe', state.animTime);
     playFindChime();
     const remaining = 10 - state.foundIds.size;
     announce(`Found ${hit.label}. ${remaining} to find.`);
@@ -322,7 +322,7 @@ function drawFinale() {
     ctx.stroke();
     // Round stamp in the corner.
     ctx.save();
-    ctx.translate(cardX + 276, cardY + 40);
+    ctx.translate(cardX + 283, cardY + 36);
     ctx.rotate(-0.18);
     ctx.beginPath();
     ctx.arc(0, 0, 31, 0, Math.PI * 2);
@@ -340,7 +340,7 @@ function drawFinale() {
     ctx.restore();
 
     ctx.fillStyle = '#fdf3d8';
-    ctx.font = 'bold 27px Georgia, "Times New Roman", serif';
+    ctx.font = 'bold 24px Georgia, "Times New Roman", serif';
     ctx.fillText(motif.label, cardX + 156, cardY + 64);
     ctx.font = '15px Verdana, Geneva, sans-serif';
     ctx.fillStyle = 'rgba(253,243,216,0.75)';
@@ -464,6 +464,43 @@ function animationLoop(timestampMs) {
   requestAnimationFrame(animationLoop);
 }
 
+// ?selftest=1: run every difference's hit circle through markDifferenceAt (the same
+// function a click uses) on BOTH panels, verify each hit circle sits inside its
+// panel, and print SELFTEST passed/30 (or the failures) into the DOM for --dump-dom.
+export function runSelfTest() {
+  const failures = [];
+  let passed = 0;
+  for (let roomIndex = 0; roomIndex < ROOMS.length; roomIndex++) {
+    for (const diff of getDifferences(roomIndex)) {
+      const hitRadius = Math.max(diff.r, 30);
+      const insidePanel = diff.x - hitRadius >= 0 && diff.x + hitRadius <= PANEL_W
+        && diff.y - hitRadius >= 0 && diff.y + hitRadius <= PANEL_H;
+      if (!insidePanel) failures.push(`room${roomIndex + 1} diff${diff.id} hit circle leaves the panel`);
+      let markedOnBothPanels = true;
+      for (let panel = 0; panel < 2; panel++) {
+        resetRoom(roomIndex);
+        const screenPos = panelLocalToScreen(diff.x, diff.y, panel);
+        markDifferenceAt(panel, diff.x, diff.y, screenPos.x, screenPos.y);
+        if (!state.foundIds.has(diff.id)) {
+          markedOnBothPanels = false;
+          failures.push(`room${roomIndex + 1} diff${diff.id} did not mark on panel ${panel === 0 ? 'A' : 'B'}`);
+        }
+      }
+      if (markedOnBothPanels && insidePanel) passed += 1;
+    }
+  }
+  const total = ROOMS.length * 10;
+  const verdict = passed === total ? `SELFTEST ${passed}/${total}` : `SELFTEST ${passed}/${total} FAILURES: ${failures.join('; ')}`;
+  const el = document.createElement('div');
+  el.id = 'selftest';
+  el.textContent = verdict;
+  el.style.cssText = 'position:fixed;left:12px;top:96px;z-index:99;background:#fdf3d8;color:#241a2e;font:bold 22px monospace;padding:10px 14px;border:3px solid #b03a3a;';
+  document.body.appendChild(el);
+  console.log(verdict);
+  resetRoom(0);
+  return verdict;
+}
+
 function boot() {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
@@ -473,11 +510,13 @@ function boot() {
     onHint: useHint,
     onPointerElsewhere: handlePointerElsewhere,
   });
-  const shot = getShotMode(new URLSearchParams(window.location.search));
+  const searchParams = new URLSearchParams(window.location.search);
+  const shot = getShotMode(searchParams);
   if (shot) {
     applyShotState(state, shot);
     if (state.mode === 'finale' && !state.frozen) spawnConfetti(state.effects, state.animTime, 110);
   }
+  if (searchParams.get('selftest') === '1') runSelfTest();
   announce('Room 1: The Moonlit Greenhouse. Find 10 differences between the panels.');
   canvas.focus();
   requestAnimationFrame(animationLoop);
